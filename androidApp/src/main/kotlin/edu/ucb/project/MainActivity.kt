@@ -3,6 +3,7 @@ package edu.ucb.project
 import android.os.Bundle
 import android.util.Patterns
 import androidx.activity.ComponentActivity
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.background
@@ -47,6 +48,13 @@ class MainActivity : ComponentActivity() {
 private fun OrdenOnboarding(updateSystemBars: (Boolean) -> Unit) {
     var showingWelcome by rememberSaveable { mutableStateOf(true) }
 
+    var showingRegistration by rememberSaveable { mutableStateOf(false) }
+    var loginState by remember { mutableStateOf(LoginState()) }
+
+    BackHandler(enabled = showingRegistration) {
+        showingRegistration = false
+    }
+
     LaunchedEffect(Unit) {
         if (showingWelcome) {
             delay(1_500)
@@ -61,32 +69,31 @@ private fun OrdenOnboarding(updateSystemBars: (Boolean) -> Unit) {
                 .background(if (showingWelcome) OrdenNavy else OrdenBackground)
                 .windowInsetsPadding(WindowInsets.safeDrawing),
         ) {
-            if (showingWelcome) {
-                WelcomeScreen()
-            } else {
-                LoginDemo()
+            when {
+                showingWelcome -> WelcomeScreen()
+                showingRegistration -> RegisterDemo(onBack = { showingRegistration = false })
+                else -> SigninPage(
+                    state = loginState,
+                    onRecovery = {
+                        loginState = loginState.copy(
+                            errorMessage = "La recuperación de contraseña aún no está disponible.",
+                        )
+                    },
+                    onRegister = {
+                        loginState = loginState.copy(password = "", errorMessage = null)
+                        showingRegistration = true
+                    },
+                ) { event ->
+                    loginState = when (event) {
+                        is LoginEvent.OnUsernameChanged ->
+                            loginState.copy(username = event.value, errorMessage = null)
+                        is LoginEvent.OnPasswordChanged ->
+                            loginState.copy(password = event.value, errorMessage = null)
+                        LoginEvent.OnLoginClick ->
+                            loginState.copy(errorMessage = validateDemoLogin(loginState))
+                    }
+                }
             }
-        }
-    }
-}
-
-@Composable
-private fun LoginDemo() {
-    var state by remember { mutableStateOf(LoginState()) }
-
-    SigninPage(
-        state = state,
-        onRecovery = {
-            state = state.copy(errorMessage = "La recuperación de contraseña aún no está disponible.")
-        },
-        onRegister = {
-            state = state.copy(errorMessage = "El registro aún no está disponible.")
-        },
-    ) { event ->
-        state = when (event) {
-            is LoginEvent.OnUsernameChanged -> state.copy(username = event.value, errorMessage = null)
-            is LoginEvent.OnPasswordChanged -> state.copy(password = event.value, errorMessage = null)
-            LoginEvent.OnLoginClick -> state.copy(errorMessage = validateDemoLogin(state))
         }
     }
 }
