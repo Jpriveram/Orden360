@@ -91,7 +91,7 @@ fun SigninPage(
                 Text("Inicia sesión para explorar los mejores terrenos.", color = OrdenSlate, fontSize = 15.sp)
                 Spacer(Modifier.height(24.dp))
 
-                LoginField(
+                AuthField(
                     label = "Correo Electrónico",
                     placeholder = "ejemplo@correo.com",
                     icon = R.drawable.orden_mail,
@@ -101,7 +101,7 @@ fun SigninPage(
                     imeAction = ImeAction.Next,
                 )
                 Spacer(Modifier.height(16.dp))
-                LoginField(
+                AuthField(
                     label = "Contraseña",
                     placeholder = "••••••••••••",
                     icon = R.drawable.orden_lock,
@@ -158,7 +158,7 @@ fun SigninPage(
 }
 
 @Composable
-private fun LoginField(
+internal fun AuthField(
     label: String,
     placeholder: String,
     icon: Int,
