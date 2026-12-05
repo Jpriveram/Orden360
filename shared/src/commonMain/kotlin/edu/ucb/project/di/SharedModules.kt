@@ -6,5 +6,8 @@ fun sharedModule(): List<Module> = listOf(
     platformModule(),
     dataModule,
     presentationModule,
-    domainModule
+    domainModule,
+    lotesModule,
+    consultasModule,
+    configuracionModule
 )
