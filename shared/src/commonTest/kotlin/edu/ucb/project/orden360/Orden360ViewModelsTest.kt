@@ -14,9 +14,16 @@ import edu.ucb.project.consultas.presentation.viewmodel.ContactoViewModel
 import edu.ucb.project.favoritos.domain.FavoritosStore
 import edu.ucb.project.favoritos.presentation.viewmodel.FavoritosEvent
 import edu.ucb.project.favoritos.presentation.viewmodel.FavoritosViewModel
+import edu.ucb.project.configuracion.data.fake.FakeConfiguracionRepository
+import edu.ucb.project.configuracion.domain.usecase.ObtenerConfiguracionUseCase
 import edu.ucb.project.lotes.data.fake.FakeLoteRepository
+import edu.ucb.project.lotes.domain.repository.LoteRepository
 import edu.ucb.project.lotes.domain.usecase.ObtenerLoteUseCase
 import edu.ucb.project.lotes.domain.usecase.ObtenerLotesUseCase
+import edu.ucb.project.lotes.presentation.viewmodel.DetalleLoteEvent
+import edu.ucb.project.lotes.presentation.viewmodel.DetalleLoteViewModel
+import edu.ucb.project.lotes.presentation.viewmodel.FiltrosEvent
+import edu.ucb.project.lotes.presentation.viewmodel.FiltrosViewModel
 import edu.ucb.project.perfil.presentation.viewmodel.PerfilDatos
 import edu.ucb.project.perfil.presentation.viewmodel.PerfilEvent
 import edu.ucb.project.perfil.presentation.viewmodel.PerfilViewModel
@@ -161,5 +168,123 @@ class Orden360ViewModelsTest {
         perfil.emitEvent(PerfilEvent.CargarPerfil(datos))
         runCurrent()
         assertEquals(1, perfil.state.value.cantidadConsultas)
+    }
+
+    @Test
+    fun filtrosFiltraPorZonaTextoPrecioYSuperficie() = runTest(dispatcher) {
+        val model = track(FiltrosViewModel(ObtenerLotesUseCase(FakeLoteRepository())))
+        runCurrent()
+        assertFalse(model.state.value.isLoading)
+        assertEquals(8, model.state.value.lotesFiltrados.size)
+
+        // Filtro por zona
+        model.emitEvent(FiltrosEvent.ToggleZona("Tiquipaya"))
+        runCurrent()
+        assertEquals(2, model.state.value.lotesFiltrados.size)
+        assertTrue(model.state.value.lotesFiltrados.all { it.zona == "Tiquipaya" })
+
+        // Filtro por texto
+        model.emitEvent(FiltrosEvent.OnQueryChanged("Ceibos"))
+        runCurrent()
+        assertEquals(1, model.state.value.lotesFiltrados.size)
+        assertEquals("1", model.state.value.lotesFiltrados.single().id)
+
+        // Restablecer filtros
+        model.emitEvent(FiltrosEvent.RestablecerFiltros)
+        runCurrent()
+        assertEquals(8, model.state.value.lotesFiltrados.size)
+
+        // Filtro por rango de precio
+        model.emitEvent(FiltrosEvent.OnRangoPrecioChanged(100_000f..200_000f))
+        runCurrent()
+        assertEquals(3, model.state.value.lotesFiltrados.size)
+
+        // Restablecer filtros para probar superficie independientemente
+        model.emitEvent(FiltrosEvent.RestablecerFiltros)
+        runCurrent()
+        assertEquals(8, model.state.value.lotesFiltrados.size)
+
+        // Filtro por superficie (300 a 400 m²)
+        model.emitEvent(FiltrosEvent.OnRangoSuperficieChanged(300f..400f))
+        runCurrent()
+        assertEquals(2, model.state.value.lotesFiltrados.size)
+    }
+
+    @Test
+    fun filtrosMuestraListaVaciaYErrorDeCarga() = runTest(dispatcher) {
+        val model = track(FiltrosViewModel(ObtenerLotesUseCase(FakeLoteRepository())))
+        runCurrent()
+        model.emitEvent(FiltrosEvent.OnQueryChanged("TextoSinCoincidenciasTotalmenteInexistente"))
+        runCurrent()
+        assertTrue(model.state.value.lotesFiltrados.isEmpty())
+        assertNull(model.state.value.errorMessage)
+
+        val failingRepo = object : LoteRepository {
+            override suspend fun obtenerLotes(): Result<List<edu.ucb.project.lotes.domain.model.Lote>> =
+                Result.failure(IllegalStateException("Error de red"))
+            override suspend fun obtenerLote(id: String): Result<edu.ucb.project.lotes.domain.model.Lote> =
+                Result.failure(IllegalStateException("Error de red"))
+        }
+        val failingModel = track(FiltrosViewModel(ObtenerLotesUseCase(failingRepo)))
+        runCurrent()
+        assertFalse(failingModel.state.value.isLoading)
+        assertNotNull(failingModel.state.value.errorMessage)
+        assertTrue(failingModel.state.value.lotesFiltrados.isEmpty())
+    }
+
+    @Test
+    fun detalleLoteCargaCorrectamenteYConfiguraWhatsApp() = runTest(dispatcher) {
+        val store = FavoritosStore()
+        val model = track(DetalleLoteViewModel(
+            ObtenerLoteUseCase(FakeLoteRepository()),
+            ObtenerConfiguracionUseCase(FakeConfiguracionRepository()),
+            store
+        ))
+        model.emitEvent(DetalleLoteEvent.CargarLote("1"))
+        runCurrent()
+        assertFalse(model.state.value.isLoading)
+        assertEquals("1", model.state.value.lote?.id)
+        assertEquals("Condominio Los Ceibos", model.state.value.lote?.titulo)
+        assertEquals("+59176543210", model.state.value.whatsappContacto)
+        assertNull(model.state.value.errorMessage)
+    }
+
+    @Test
+    fun detalleLoteMuestraErrorAlCargarLoteInexistenteOError() = runTest(dispatcher) {
+        val store = FavoritosStore()
+        val model = track(DetalleLoteViewModel(
+            ObtenerLoteUseCase(FakeLoteRepository()),
+            ObtenerConfiguracionUseCase(FakeConfiguracionRepository()),
+            store
+        ))
+        model.emitEvent(DetalleLoteEvent.CargarLote("9999"))
+        runCurrent()
+        assertFalse(model.state.value.isLoading)
+        assertNull(model.state.value.lote)
+        assertNotNull(model.state.value.errorMessage)
+    }
+
+    @Test
+    fun detalleLoteCambiaYLeeEstadoFavorito() = runTest(dispatcher) {
+        val store = FavoritosStore()
+        store.agregar("1")
+        val model = track(DetalleLoteViewModel(
+            ObtenerLoteUseCase(FakeLoteRepository()),
+            ObtenerConfiguracionUseCase(FakeConfiguracionRepository()),
+            store
+        ))
+        model.emitEvent(DetalleLoteEvent.CargarLote("1"))
+        runCurrent()
+        assertTrue(model.state.value.esFavorito)
+
+        model.emitEvent(DetalleLoteEvent.ToggleFavorito)
+        runCurrent()
+        assertFalse(model.state.value.esFavorito)
+        assertFalse(store.esFavorito("1"))
+
+        model.emitEvent(DetalleLoteEvent.ToggleFavorito)
+        runCurrent()
+        assertTrue(model.state.value.esFavorito)
+        assertTrue(store.esFavorito("1"))
     }
 }
