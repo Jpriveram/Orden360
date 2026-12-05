@@ -2,70 +2,62 @@ package edu.ucb.project.login.presentation.viewmodel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import edu.ucb.project.auth.domain.AuthUnavailable
+import edu.ucb.project.auth.domain.InvalidAuthInput
 import edu.ucb.project.login.domain.usecase.LoginUseCase
 import edu.ucb.project.login.domain.vo.Email
 import edu.ucb.project.login.domain.vo.Password
-import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.asSharedFlow
-import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.receiveAsFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
-class LoginViewModel(val loginUseCase: LoginUseCase): ViewModel(){
-
-    private val _state = MutableStateFlow<LoginState>(LoginState())
-    val state = _state.asStateFlow()
-
-    private val _effects = MutableSharedFlow<LoginEffect>()
-    val effects = _effects.asSharedFlow()
-
-    private fun emitEffect(effect: LoginEffect) {
-        viewModelScope.launch {
-            _effects.emit(effect)
-        }
-    }
+class LoginViewModel(private val loginUseCase: LoginUseCase) : ViewModel() {
+    private val mutableState = MutableStateFlow(LoginState())
+    val state = mutableState.asStateFlow()
+    private val effectChannel = Channel<LoginEffect>(Channel.BUFFERED)
+    val effects = effectChannel.receiveAsFlow()
 
     fun emitEvent(event: LoginEvent) {
-        when(event) {
-            is LoginEvent.OnUsernameChanged -> {
-                _state.update { it.copy(username = event.value) }
+        if (state.value.isLoading) return
+        when (event) {
+            is LoginEvent.OnUsernameChanged ->
+                mutableState.update { it.copy(username = event.value, errorMessage = null) }
+            is LoginEvent.OnPasswordChanged ->
+                mutableState.update { it.copy(password = event.value, errorMessage = null) }
+            LoginEvent.OnRecoveryClick -> mutableState.update {
+                it.copy(errorMessage = "La recuperación de contraseña aún no está disponible.")
             }
-            is LoginEvent.OnPasswordChanged -> {
-                _state.update { it.copy(password = event.value) }
+            LoginEvent.OnRegisterLinkClick -> {
+                mutableState.update { it.copy(password = "", errorMessage = null) }
+                effectChannel.trySend(LoginEffect.NavigateToRegistration)
             }
-            LoginEvent.OnLoginClick -> {
-                emitEffect(LoginEffect.NavigateToHome)
-                var isValid = true
-                if (state.value.username.isBlank()) {
-                    emitEffect(LoginEffect.ShowToast("The email field is required"))
-                    isValid = false
-                } else if (state.value.password.isBlank()) {
-                    emitEffect(LoginEffect.ShowToast("The password field is required"))
-                    isValid = false
-                }
-                if (isValid) {
-                    viewModelScope.launch {
-                        loginUseCase.invoke(
-                            Email(state.value.username),
-                            Password(state.value.password)
-                        )
-                            .fold(
-                                onSuccess = {
-                                    emitEffect(LoginEffect.NavigateToHome)
-                                },
-                                onFailure = {
-                                    emitEffect(LoginEffect.ShowToast("Credential Invalid"))
-                                }
-                            )
-                    }
-
-                }
-            }
+            LoginEvent.OnLoginClick -> submit(state.value)
         }
     }
 
+    private fun submit(input: LoginState) {
+        mutableState.update { it.copy(isLoading = true, errorMessage = null) }
+        viewModelScope.launch {
+            try {
+                loginUseCase(Email(input.username), Password(input.password)).getOrThrow()
+                mutableState.update { it.copy(password = "") }
+                effectChannel.send(LoginEffect.NavigateToHome)
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (error: Exception) {
+                val message = when (error) {
+                    is InvalidAuthInput -> error.message
+                    is AuthUnavailable -> "Formulario válido. La autenticación aún no está conectada."
+                    else -> "No se pudo iniciar sesión. Revisa tus datos e inténtalo de nuevo."
+                }
+                mutableState.update { it.copy(errorMessage = message) }
+            } finally {
+                mutableState.update { it.copy(isLoading = false) }
+            }
+        }
+    }
 }
-
-
-

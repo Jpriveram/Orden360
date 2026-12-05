@@ -1,6 +1,10 @@
-package edu.ucb.project
+package edu.ucb.project.register.presentation.screen
 
-import android.util.Patterns
+import edu.ucb.project.auth.presentation.AuthField
+import edu.ucb.project.auth.presentation.OrdenBackground
+import edu.ucb.project.auth.presentation.OrdenGold
+import edu.ucb.project.auth.presentation.OrdenNavy
+import edu.ucb.project.auth.presentation.OrdenSlate
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -25,14 +29,16 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalFocusManager
-import androidx.compose.ui.res.painterResource
+import org.jetbrains.compose.resources.painterResource
+import kotlinfirstproject.shared.generated.resources.Res
+import kotlinfirstproject.shared.generated.resources.orden_back
+import kotlinfirstproject.shared.generated.resources.orden_user
+import kotlinfirstproject.shared.generated.resources.orden_mail
+import kotlinfirstproject.shared.generated.resources.orden_phone
+import kotlinfirstproject.shared.generated.resources.orden_lock
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.liveRegion
@@ -50,43 +56,8 @@ import edu.ucb.project.register.presentation.state.RegisterEvent
 import edu.ucb.project.register.presentation.state.RegisterState
 
 @Composable
-internal fun RegisterDemo(onBack: () -> Unit) {
-    var state by remember { mutableStateOf(RegisterState()) }
-    var validated by remember { mutableStateOf(false) }
-
-    RegisterPage(state, validated) { event ->
-        validated = false
-        when (event) {
-            is RegisterEvent.OnFullNameChanged -> state = state.copy(fullName = event.value, errorMessage = null)
-            is RegisterEvent.OnEmailChanged -> state = state.copy(email = event.value, errorMessage = null)
-            is RegisterEvent.OnPhoneChanged -> state = state.copy(phone = event.value, errorMessage = null)
-            is RegisterEvent.OnPasswordChanged -> state = state.copy(password = event.value, errorMessage = null)
-            is RegisterEvent.OnConfirmPasswordChanged -> state = state.copy(confirmPassword = event.value)
-            RegisterEvent.OnRegisterClick -> {
-                val error = validateRegistration(state)
-                validated = error == null
-                state = state.copy(errorMessage = error)
-            }
-            RegisterEvent.OnLoginLinkClick -> onBack()
-        }
-    }
-}
-
-private val phonePattern = Regex("""\+?[0-9]{8,15}""")
-
-private fun validateRegistration(state: RegisterState): String? = when {
-    state.fullName.isBlank() -> "Ingresa tu nombre completo."
-    !Patterns.EMAIL_ADDRESS.matcher(state.email.trim()).matches() -> "Ingresa un correo válido."
-    !phonePattern.matches(state.phone.filterNot { it.isWhitespace() || it in "()-" }) ->
-        "Ingresa un número de teléfono válido."
-    state.password.isBlank() -> "Ingresa tu contraseña."
-    else -> null
-}
-
-@Composable
-private fun RegisterPage(
+internal fun RegisterPage(
     state: RegisterState,
-    validated: Boolean,
     onEvent: (RegisterEvent) -> Unit,
 ) {
     val focusManager = LocalFocusManager.current
@@ -109,7 +80,7 @@ private fun RegisterPage(
                         onClick = goBack,
                         modifier = Modifier.align(Alignment.CenterStart).offset(x = (-12).dp),
                     ) {
-                        Image(painterResource(R.drawable.orden_back), "Volver al inicio de sesión")
+                        Image(painterResource(Res.drawable.orden_back), "Volver al inicio de sesión")
                     }
                     Text(
                         "Registro",
@@ -128,7 +99,7 @@ private fun RegisterPage(
                 AuthField(
                     label = "Nombre Completo",
                     placeholder = "Carlos Mendoza",
-                    icon = R.drawable.orden_user,
+                    icon = Res.drawable.orden_user,
                     value = state.fullName,
                     onValueChange = { onEvent(RegisterEvent.OnFullNameChanged(it)) },
                     keyboardType = KeyboardType.Text,
@@ -138,7 +109,7 @@ private fun RegisterPage(
                 AuthField(
                     label = "Correo Electrónico",
                     placeholder = "carlos@correo.com",
-                    icon = R.drawable.orden_mail,
+                    icon = Res.drawable.orden_mail,
                     value = state.email,
                     onValueChange = { onEvent(RegisterEvent.OnEmailChanged(it)) },
                     keyboardType = KeyboardType.Email,
@@ -148,7 +119,7 @@ private fun RegisterPage(
                 AuthField(
                     label = "Número de Teléfono",
                     placeholder = "+591 76543210",
-                    icon = R.drawable.orden_phone,
+                    icon = Res.drawable.orden_phone,
                     value = state.phone,
                     onValueChange = { onEvent(RegisterEvent.OnPhoneChanged(it)) },
                     keyboardType = KeyboardType.Phone,
@@ -158,7 +129,7 @@ private fun RegisterPage(
                 AuthField(
                     label = "Contraseña",
                     placeholder = "Crear contraseña",
-                    icon = R.drawable.orden_lock,
+                    icon = Res.drawable.orden_lock,
                     value = state.password,
                     onValueChange = { onEvent(RegisterEvent.OnPasswordChanged(it)) },
                     keyboardType = KeyboardType.Password,
@@ -177,18 +148,13 @@ private fun RegisterPage(
                     Text("Registrarse", fontSize = 16.sp, fontWeight = FontWeight.Bold)
                 }
 
-                val message = state.errorMessage ?: if (validated) {
-                    "Formulario válido. El registro de cuentas aún no está conectado."
-                } else {
-                    null
-                }
-                if (message != null) {
+                state.errorMessage?.let { message ->
                     Text(
                         message,
                         modifier = Modifier.padding(top = 12.dp).semantics {
                             liveRegion = LiveRegionMode.Polite
                         },
-                        color = if (validated) OrdenSlate else MaterialTheme.colorScheme.error,
+                        color = MaterialTheme.colorScheme.error,
                         fontSize = 14.sp,
                     )
                 }
@@ -216,6 +182,6 @@ private fun RegisterPage(
 @Composable
 private fun RegisterPreview() {
     MaterialTheme {
-        RegisterPage(state = RegisterState(), validated = false, onEvent = {})
+        RegisterPage(state = RegisterState(), onEvent = {})
     }
 }

@@ -1,5 +1,9 @@
-package edu.ucb.project
+package edu.ucb.project.welcome.presentation
 
+import edu.ucb.project.auth.presentation.OrdenNavy
+import edu.ucb.project.auth.presentation.OrdenBlue
+import edu.ucb.project.auth.presentation.OrdenGold
+import edu.ucb.project.auth.presentation.OrdenWordmark
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -17,35 +21,14 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.text.SpanStyle
-import androidx.compose.ui.text.buildAnnotatedString
+import org.jetbrains.compose.resources.painterResource
+import kotlinfirstproject.shared.generated.resources.Res
+import kotlinfirstproject.shared.generated.resources.orden_house_splash
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-
-internal val OrdenNavy = Color(0xFF0B192C)
-internal val OrdenBlue = Color(0xFF1E3E62)
-internal val OrdenGold = Color(0xFFD4AF37)
-internal val OrdenBackground = Color(0xFFF8FAFC)
-internal val OrdenSlate = Color(0xFF475569)
-
-@Composable
-internal fun OrdenWordmark(color: Color, size: TextUnit, weight: FontWeight) {
-    Text(
-        text = buildAnnotatedString {
-            append("Orden")
-            withStyle(SpanStyle(color = OrdenGold)) { append("360") }
-        },
-        color = color,
-        fontSize = size,
-        fontWeight = weight,
-    )
-}
 
 @Composable
 internal fun WelcomeScreen(modifier: Modifier = Modifier) {
@@ -65,7 +48,7 @@ internal fun WelcomeScreen(modifier: Modifier = Modifier) {
                     .border(3.dp, OrdenGold, shape),
                 contentAlignment = Alignment.Center,
             ) {
-                Image(painterResource(R.drawable.orden_house_splash), null)
+                Image(painterResource(Res.drawable.orden_house_splash), null)
             }
             Spacer(Modifier.height(20.dp))
             OrdenWordmark(Color.White, 36.sp, FontWeight.Black)

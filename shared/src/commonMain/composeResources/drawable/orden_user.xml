@@ -4,7 +4,7 @@
     android:viewportWidth="18"
     android:viewportHeight="18">
     <path
-        android:fillColor="@android:color/transparent"
+        android:fillColor="#00000000"
         android:strokeColor="#475569"
         android:strokeWidth="2"
         android:strokeLineCap="round"
