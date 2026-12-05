@@ -23,6 +23,11 @@ kotlin {
 }
 dependencies {
     implementation(project(":shared"))
+    androidTestImplementation(platform("androidx.compose:compose-bom:2024.06.00"))
+    androidTestImplementation("androidx.compose.ui:ui-test-junit4")
+    androidTestImplementation(libs.androidx.testExt.junit)
+    androidTestImplementation("androidx.test:runner:1.7.0")
+
 
     implementation(libs.androidx.activity.compose)
 
@@ -47,6 +52,7 @@ android {
         applicationId = "edu.ucb.project"
         minSdk = libs.versions.android.minSdk.get().toInt()
         targetSdk = libs.versions.android.targetSdk.get().toInt()
+        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         versionCode = 1
         versionName = "1.0"
     }

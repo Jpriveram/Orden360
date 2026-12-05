@@ -1,5 +1,6 @@
 package edu.ucb.project.di
 
+import edu.ucb.project.register.presentation.viewmodel.RegisterViewModel
 import org.koin.core.module.dsl.viewModelOf
 
 import org.koin.dsl.module
@@ -12,6 +13,7 @@ import edu.ucb.project.exchangerate.presentation.viewmodel.ExchangeViewModel
 
 val presentationModule = module {
     viewModelOf(::LoginViewModel)
+    viewModelOf(::RegisterViewModel)
     viewModelOf(::UserSearchViewModel)
     viewModelOf(::ExchangeRateViewModel)
     viewModelOf(::ExchangeViewModel)

@@ -5,8 +5,6 @@ data class RegisterState(
     val fullName: String = "",
     val email: String = "",
     val password: String = "",
-    val confirmPassword: String = "",
     val errorMessage: String? = null,
     val phone: String = "",
 )
-
