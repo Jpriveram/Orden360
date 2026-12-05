@@ -1,0 +1,48 @@
+{
+  "project_info": {
+    "project_number": "312642374247",
+    "project_id": "orden360",
+    "storage_bucket": "orden360.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:312642374247:android:6138eb5dc7dc172141a2c2",
+        "android_client_info": {
+          "package_name": "edu.ucb.project.app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBH10wNR97jVjWhdpzFHjdGBuEg7g18rHY"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:312642374247:android:56499c08840ea12a41a2c2",
+        "android_client_info": {
+          "package_name": "edu.ucb.project.dev"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBH10wNR97jVjWhdpzFHjdGBuEg7g18rHY"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

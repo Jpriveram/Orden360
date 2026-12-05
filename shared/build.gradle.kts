@@ -55,7 +55,7 @@ kotlin {
             implementation(libs.ktor.serialization.kotlinx.json)
             implementation( libs.ktor.client.okhttp)
             implementation(libs.androidx.room3.sqlite.wrapper)
-
+            implementation(libs.androidx.core.ktx)
 
         }
 
@@ -78,14 +78,21 @@ kotlin {
             implementation(libs.androidx.room3.runtime)
             implementation(libs.androidx.sqlite.bundled)
             implementation(libs.firebase.database)
-
+            implementation(libs.firebase.config)
+            implementation(libs.coil.compose)
+            implementation(libs.coil.network.ktor)
+            implementation(libs.kotlinx.serialization.json)
 
 
 
         }
+        iosMain.dependencies {
+            implementation(libs.ktor.client.darwin)
+        }
         commonTest.dependencies {
             implementation(libs.kotlin.test)
             implementation(libs.kotlinx.coroutines.test)
+            implementation(libs.ktor.client.mock)
         }
     }
 }
