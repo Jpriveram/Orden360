@@ -71,10 +71,11 @@ class AuthViewModelsTest {
         assertEquals(1, repository.loginCalls)
         assertEquals("persona@correo.com", repository.loginEmail)
 
-        repository.loginResult.complete(Result.success(User("persona@correo.com")))
+        val user = User("persona@correo.com", fullName = "Persona de prueba", phone = "+59176543210")
+        repository.loginResult.complete(Result.success(user))
         runCurrent()
 
-        assertEquals(LoginEffect.NavigateToHome, model.effects.first())
+        assertEquals(LoginEffect.NavigateToHome(user), model.effects.first())
         assertFalse(model.state.value.isLoading)
         assertEquals("", model.state.value.password)
     }

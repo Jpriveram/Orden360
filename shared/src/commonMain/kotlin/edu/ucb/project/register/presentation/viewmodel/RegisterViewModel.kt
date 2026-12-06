@@ -2,7 +2,7 @@ package edu.ucb.project.register.presentation.viewmodel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import edu.ucb.project.auth.domain.AuthUnavailable
+import edu.ucb.project.auth.domain.EmailAlreadyRegistered
 import edu.ucb.project.auth.domain.InvalidAuthInput
 import edu.ucb.project.register.domain.usecase.RegisterUseCase
 import edu.ucb.project.register.domain.vo.Email
@@ -54,7 +54,7 @@ class RegisterViewModel(private val registerUseCase: RegisterUseCase) : ViewMode
             } catch (error: Exception) {
                 val message = when (error) {
                     is InvalidAuthInput -> error.message
-                    is AuthUnavailable -> "Formulario válido. El registro de cuentas aún no está conectado."
+                    is EmailAlreadyRegistered -> "Ya existe una cuenta con ese correo."
                     else -> "No se pudo crear la cuenta. Inténtalo de nuevo."
                 }
                 mutableState.update { it.copy(errorMessage = message) }
