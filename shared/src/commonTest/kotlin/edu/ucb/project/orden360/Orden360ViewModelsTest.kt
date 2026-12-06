@@ -287,4 +287,39 @@ class Orden360ViewModelsTest {
         assertTrue(model.state.value.esFavorito)
         assertTrue(store.esFavorito("1"))
     }
+
+    @Test
+    fun filtrosFiltraPorMultiplesZonasYCombinacionCompleta() = runTest(dispatcher) {
+        val model = track(FiltrosViewModel(ObtenerLotesUseCase(FakeLoteRepository())))
+        runCurrent()
+
+        // Seleccionar múltiples zonas: Tiquipaya y Sacaba
+        model.emitEvent(FiltrosEvent.ToggleZona("Tiquipaya"))
+        model.emitEvent(FiltrosEvent.ToggleZona("Sacaba"))
+        runCurrent()
+
+        val lotesZonas = model.state.value.lotesFiltrados
+        assertEquals(4, lotesZonas.size)
+        assertEquals(setOf("1", "2", "3", "6"), lotesZonas.map { it.id }.toSet())
+
+        // Aplicar también filtro por rango de precio (150.000 a 350.000 Bs)
+        model.emitEvent(FiltrosEvent.OnRangoPrecioChanged(150_000f..350_000f))
+        runCurrent()
+        val lotesPrecio = model.state.value.lotesFiltrados
+        assertEquals(3, lotesPrecio.size)
+        assertEquals(setOf("1", "2", "6"), lotesPrecio.map { it.id }.toSet())
+
+        // Aplicar también filtro por superficie (400 a 600 m²)
+        model.emitEvent(FiltrosEvent.OnRangoSuperficieChanged(400f..600f))
+        runCurrent()
+        val lotesSuperficie = model.state.value.lotesFiltrados
+        assertEquals(3, lotesSuperficie.size)
+
+        // Aplicar texto de búsqueda "Terreno"
+        model.emitEvent(FiltrosEvent.OnQueryChanged("Terreno"))
+        runCurrent()
+        val lotesFinal = model.state.value.lotesFiltrados
+        assertEquals(2, lotesFinal.size)
+        assertEquals(setOf("2", "6"), lotesFinal.map { it.id }.toSet())
+    }
 }

@@ -41,7 +41,7 @@ class DetalleLoteViewModel(
     fun emitEvent(event: DetalleLoteEvent) {
         when (event) {
             is DetalleLoteEvent.CargarLote -> {
-                if (loteIdActual != event.loteId) {
+                if (loteIdActual != event.loteId || (mutableState.value.lote == null && !mutableState.value.isLoading)) {
                     loteIdActual = event.loteId
                     mutableState.value = DetalleLoteState()
                     cargarLote(event.loteId)
