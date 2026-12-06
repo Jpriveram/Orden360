@@ -115,10 +115,10 @@ class FiltrosViewModel(
     private fun filtrarLotes(s: FiltrosState): List<Lote> {
         val query = s.searchQuery.trim().lowercase()
         val zonas = s.zonasSeleccionadas
-        val pMin = s.precioRangoActual.start.toDouble()
-        val pMax = s.precioRangoActual.endInclusive.toDouble()
-        val sMin = s.superficieRangoActual.start.toInt()
-        val sMax = s.superficieRangoActual.endInclusive.toInt()
+        val pMin = s.precioRangoActual.start.toDouble() - 0.01
+        val pMax = s.precioRangoActual.endInclusive.toDouble() + 0.01
+        val sMin = s.superficieRangoActual.start.toDouble() - 0.01
+        val sMax = s.superficieRangoActual.endInclusive.toDouble() + 0.01
 
         return s.lotesOriginales.filter { lote ->
             val cumpleZona = zonas.isEmpty() || zonas.any { it.equals(lote.zona, ignoreCase = true) }
@@ -131,7 +131,7 @@ class FiltrosViewModel(
                 lote.tipo.lowercase().contains(query)
 
             val cumplePrecio = lote.precio in pMin..pMax
-            val cumpleSuperficie = lote.superficieM2 in sMin..sMax
+            val cumpleSuperficie = lote.superficieM2.toDouble() in sMin..sMax
 
             cumpleZona && cumpleQuery && cumplePrecio && cumpleSuperficie
         }
