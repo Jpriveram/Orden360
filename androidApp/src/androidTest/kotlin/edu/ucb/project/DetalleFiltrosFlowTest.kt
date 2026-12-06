@@ -9,6 +9,7 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import edu.ucb.project.lotes.domain.model.Lote
@@ -135,7 +136,7 @@ class DetalleFiltrosFlowTest {
         compose.onNodeWithContentDescription("Guardar terreno en favoritos").performClick()
         assert(favoritoToggled)
 
-        compose.onNodeWithText("Contactar inmobiliaria").performClick()
+        compose.onNodeWithText("Contactar inmobiliaria").performScrollTo().performClick()
         assert(contactoInmobiliariaClicked)
     }
 }
