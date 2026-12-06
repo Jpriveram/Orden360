@@ -1,6 +1,7 @@
 package edu.ucb.project.di
 
-import edu.ucb.project.auth.data.UnavailableAuthRepository
+import edu.ucb.project.auth.data.repository.MockApiAuthRepository
+import edu.ucb.project.auth.data.service.AuthApiService
 import edu.ucb.project.login.domain.repository.LoginRepository
 import edu.ucb.project.register.domain.repository.RegisterRepository
 import org.koin.core.module.dsl.singleOf
@@ -24,10 +25,10 @@ import edu.ucb.project.weather.data.repository.WeatherRepositoryImpl
 import kotlin.math.sin
 
 val dataModule = module {
-    singleOf(::UnavailableAuthRepository)
-    // Replace these bindings when the team connects the real authentication provider.
-    single<LoginRepository> { get<UnavailableAuthRepository>() }
-    single<RegisterRepository> { get<UnavailableAuthRepository>() }
+    singleOf(::AuthApiService)
+    singleOf(::MockApiAuthRepository)
+    single<LoginRepository> { get<MockApiAuthRepository>() }
+    single<RegisterRepository> { get<MockApiAuthRepository>() }
 
     single<GithubRemoteDataSource> { GitHubApiService() }
     single<GithubRepository> { GithubRepositoryImpl(get()) }

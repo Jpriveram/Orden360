@@ -110,6 +110,7 @@ internal fun SigninPage(
                     keyboardType = KeyboardType.Password,
                     imeAction = ImeAction.Done,
                     keyboardActions = KeyboardActions(onDone = { submit() }),
+                    showPasswordToggle = true,
                 )
 
                 Text(

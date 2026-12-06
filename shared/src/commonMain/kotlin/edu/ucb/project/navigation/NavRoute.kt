@@ -12,6 +12,9 @@ sealed class NavRoute {
     data object Favoritos : NavRoute()
 
     @Serializable
+    data object Perfil : NavRoute()
+
+    @Serializable
     data class DetalleLote(
         val loteId: String
     ) : NavRoute()

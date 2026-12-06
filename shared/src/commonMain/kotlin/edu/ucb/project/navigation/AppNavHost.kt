@@ -12,6 +12,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.compose.NavHost
@@ -23,6 +26,8 @@ import edu.ucb.project.auth.presentation.OrdenNavy
 import edu.ucb.project.exchangerate.presentation.screen.AddExchangeRateScreen
 import edu.ucb.project.exchangerate.presentation.screen.ExchangeRateScreen
 import edu.ucb.project.login.presentation.screen.LoginDestination
+import edu.ucb.project.perfil.presentation.screen.PerfilDestination
+import edu.ucb.project.perfil.presentation.viewmodel.PerfilDatos
 import edu.ucb.project.register.presentation.screen.RegisterDestination
 import edu.ucb.project.user_search.presentation.screen.UserSearchScreen
 import edu.ucb.project.welcome.presentation.WelcomeScreen
@@ -44,6 +49,17 @@ fun AppNavHost(
     onWelcomeChanged: (Boolean) -> Unit = {},
 ) {
     val navController = rememberNavController()
+    var sessionName by rememberSaveable { mutableStateOf("") }
+    var sessionEmail by rememberSaveable { mutableStateOf("") }
+    var sessionPhone by rememberSaveable { mutableStateOf("") }
+
+    fun navigateFromInicio(destination: NavRoute) {
+        navController.navigate(destination) {
+            popUpTo<NavRoute.Inicio> { inclusive = false }
+            launchSingleTop = true
+        }
+    }
+
     val entry by navController.currentBackStackEntryAsState()
     val showingWelcome = entry?.destination?.hasRoute<NavRoute.Welcome>()
         ?: (startDestination == NavRoute.Welcome)
@@ -67,7 +83,10 @@ fun AppNavHost(
                     onRegister = {
                         navController.navigate(NavRoute.Register) { launchSingleTop = true }
                     },
-                    onAuthenticated = {
+                    onAuthenticated = { user ->
+                        sessionName = user.fullName
+                        sessionEmail = user.username
+                        sessionPhone = user.phone
                         navController.navigate(NavRoute.Inicio) {
                             popUpTo<NavRoute.LogIn> {
                                 inclusive = true
@@ -102,7 +121,7 @@ fun AppNavHost(
                     modifier = Modifier.fillMaxSize()
                 ) {
                     InicioDestination(
-                        nombreUsuario = "Carlos Mendoza",
+                        nombreUsuario = sessionName.ifBlank { sessionEmail.ifBlank { "Usuario" } },
 
                         onBuscarClick = {
                             navController.navigate(NavRoute.Filtros) {
@@ -166,6 +185,8 @@ fun AppNavHost(
                                     }
                                 }
 
+                                OrdenTab.PERFIL -> navigateFromInicio(NavRoute.Perfil)
+
                                 else -> Unit
                             }
                         }
@@ -222,6 +243,8 @@ fun AppNavHost(
                                         launchSingleTop = true
                                     }
                                 }
+
+                                OrdenTab.PERFIL -> navigateFromInicio(NavRoute.Perfil)
 
                                 else -> Unit
                             }
@@ -284,9 +307,51 @@ fun AppNavHost(
                                     }
                                 }
 
+                                OrdenTab.PERFIL -> navigateFromInicio(NavRoute.Perfil)
+
                                 else -> Unit
                             }
                         }
+                    )
+                }
+            }
+        }
+        composable<NavRoute.Perfil> {
+            AuthDestination {
+                Column(Modifier.fillMaxSize()) {
+                    Box(Modifier.weight(1f).fillMaxSize()) {
+                        PerfilDestination(
+                            datos = PerfilDatos(
+                                nombre = sessionName,
+                                correo = sessionEmail,
+                                telefono = sessionPhone,
+                            ),
+                            onFavoritosClick = { navigateFromInicio(NavRoute.Favoritos) },
+                            onConsultasClick = {},
+                            onConfiguracionClick = {},
+                            onNotificacionesClick = {},
+                            onCerrarSesion = {
+                                sessionName = ""
+                                sessionEmail = ""
+                                sessionPhone = ""
+                                navController.navigate(NavRoute.LogIn) {
+                                    popUpTo<NavRoute.Inicio> { inclusive = true }
+                                    launchSingleTop = true
+                                }
+                            },
+                        )
+                    }
+
+                    OrdenBottomBar(
+                        selectedTab = OrdenTab.PERFIL,
+                        onTabSelected = { tab ->
+                            when (tab) {
+                                OrdenTab.INICIO -> navController.popBackStack<NavRoute.Inicio>(inclusive = false)
+                                OrdenTab.CATALOGO -> navigateFromInicio(NavRoute.Catalogo())
+                                OrdenTab.FAVORITOS -> navigateFromInicio(NavRoute.Favoritos)
+                                OrdenTab.PERFIL -> Unit
+                            }
+                        },
                     )
                 }
             }

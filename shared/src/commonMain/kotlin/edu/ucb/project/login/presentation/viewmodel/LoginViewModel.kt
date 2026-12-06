@@ -2,7 +2,7 @@ package edu.ucb.project.login.presentation.viewmodel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import edu.ucb.project.auth.domain.AuthUnavailable
+import edu.ucb.project.auth.domain.InvalidCredentials
 import edu.ucb.project.auth.domain.InvalidAuthInput
 import edu.ucb.project.login.domain.usecase.LoginUseCase
 import edu.ucb.project.login.domain.vo.Email
@@ -43,15 +43,15 @@ class LoginViewModel(private val loginUseCase: LoginUseCase) : ViewModel() {
         mutableState.update { it.copy(isLoading = true, errorMessage = null) }
         viewModelScope.launch {
             try {
-                loginUseCase(Email(input.username), Password(input.password)).getOrThrow()
+                val user = loginUseCase(Email(input.username), Password(input.password)).getOrThrow()
                 mutableState.update { it.copy(password = "") }
-                effectChannel.send(LoginEffect.NavigateToHome)
+                effectChannel.send(LoginEffect.NavigateToHome(user))
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (error: Exception) {
                 val message = when (error) {
                     is InvalidAuthInput -> error.message
-                    is AuthUnavailable -> "Formulario válido. La autenticación aún no está conectada."
+                    is InvalidCredentials -> "Correo o contraseña incorrectos."
                     else -> "No se pudo iniciar sesión. Revisa tus datos e inténtalo de nuevo."
                 }
                 mutableState.update { it.copy(errorMessage = message) }

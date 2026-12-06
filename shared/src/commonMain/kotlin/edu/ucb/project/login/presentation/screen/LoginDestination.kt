@@ -6,6 +6,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.koin.compose.viewmodel.koinViewModel
+import edu.ucb.project.login.domain.model.User
 import edu.ucb.project.login.presentation.viewmodel.LoginEffect
 import edu.ucb.project.login.presentation.viewmodel.LoginEvent
 import edu.ucb.project.login.presentation.viewmodel.LoginViewModel
@@ -13,7 +14,7 @@ import edu.ucb.project.login.presentation.viewmodel.LoginViewModel
 @Composable
 internal fun LoginDestination(
     onRegister: () -> Unit,
-    onAuthenticated: () -> Unit,
+    onAuthenticated: (User) -> Unit,
     viewModel: LoginViewModel = koinViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -23,7 +24,7 @@ internal fun LoginDestination(
         viewModel.effects.collect { effect ->
             when (effect) {
                 LoginEffect.NavigateToRegistration -> register()
-                LoginEffect.NavigateToHome -> authenticated()
+                is LoginEffect.NavigateToHome -> authenticated(effect.user)
             }
         }
     }

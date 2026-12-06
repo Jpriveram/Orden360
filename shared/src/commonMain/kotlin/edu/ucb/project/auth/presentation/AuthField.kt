@@ -15,8 +15,14 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -31,6 +37,9 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import kotlinfirstproject.shared.generated.resources.Res
+import kotlinfirstproject.shared.generated.resources.orden_eye
+import kotlinfirstproject.shared.generated.resources.orden_eye_off
 import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.painterResource
 
@@ -44,9 +53,12 @@ internal fun AuthField(
     keyboardType: KeyboardType,
     imeAction: ImeAction,
     keyboardActions: KeyboardActions = KeyboardActions.Default,
+    showPasswordToggle: Boolean = false,
 ) {
     val shape = RoundedCornerShape(10.dp)
     val password = keyboardType == KeyboardType.Password
+    val hasPasswordToggle = password && showPasswordToggle
+    var passwordVisible by remember { mutableStateOf(false) }
 
     Text(label, color = OrdenBlue, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
     Spacer(Modifier.height(6.dp))
@@ -59,13 +71,18 @@ internal fun AuthField(
         singleLine = true,
         keyboardOptions = KeyboardOptions(keyboardType = keyboardType, imeAction = imeAction),
         keyboardActions = keyboardActions,
-        visualTransformation = if (password) PasswordVisualTransformation() else VisualTransformation.None,
+        visualTransformation = if (password && !passwordVisible) {
+            PasswordVisualTransformation()
+        } else {
+            VisualTransformation.None
+        },
         decorationBox = { field ->
             Row(
                 modifier = Modifier.fillMaxWidth().heightIn(min = 46.dp)
                     .background(Color.White, shape)
                     .border(1.5.dp, Color(0xFFCBD5E1), shape)
-                    .padding(horizontal = 14.dp, vertical = 8.dp),
+                    .padding(start = 14.dp, end = if (hasPasswordToggle) 0.dp else 14.dp)
+                    .padding(vertical = if (hasPasswordToggle) 0.dp else 8.dp),
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
@@ -73,6 +90,16 @@ internal fun AuthField(
                 Box(Modifier.weight(1f)) {
                     if (value.isEmpty()) Text(placeholder, color = OrdenSlate, fontSize = 14.sp)
                     field()
+                }
+                if (hasPasswordToggle) {
+                    IconButton(onClick = { passwordVisible = !passwordVisible }) {
+                        val visibilityIcon = if (passwordVisible) Res.drawable.orden_eye_off else Res.drawable.orden_eye
+                        Icon(
+                            painter = painterResource(visibilityIcon),
+                            contentDescription = if (passwordVisible) "Ocultar contraseña" else "Mostrar contraseña",
+                            tint = OrdenSlate,
+                        )
+                    }
                 }
             }
         },

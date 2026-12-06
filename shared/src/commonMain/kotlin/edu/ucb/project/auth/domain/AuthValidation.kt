@@ -11,4 +11,5 @@ internal fun normalizePhone(value: String): String =
 internal fun isValidPhone(value: String): Boolean = phonePattern.matches(normalizePhone(value))
 
 internal class InvalidAuthInput(message: String) : IllegalArgumentException(message)
-internal class AuthUnavailable : IllegalStateException()
+internal class InvalidCredentials : IllegalArgumentException()
+internal class EmailAlreadyRegistered : IllegalArgumentException()
