@@ -11,6 +11,7 @@ import edu.ucb.project.consultas.domain.usecase.EnviarConsultaUseCase
 import edu.ucb.project.lotes.domain.usecase.ObtenerLoteUseCase
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
@@ -27,6 +28,7 @@ class ContactoViewModel(
     val state = mutableState.asStateFlow()
 
     private var loteIdActual: String? = null
+    private var datosActuales: ContactoDatos? = null
     private var cargaJob: Job? = null
 
     fun emitEvent(event: ContactoEvent) {
@@ -36,9 +38,15 @@ class ContactoViewModel(
         when (event) {
 
             is ContactoEvent.CargarLote -> {
-                if (loteIdActual != event.loteId) {
+                if (loteIdActual != event.loteId || datosActuales != event.datos) {
                     loteIdActual = event.loteId
-                    mutableState.value = ContactoState()
+                    datosActuales = event.datos
+                    mutableState.value = ContactoState(
+                        nombre = event.datos?.nombre.orEmpty(),
+                        correo = event.datos?.correo.orEmpty().trim(),
+                        telefono = event.datos?.telefono.orEmpty(),
+                        correoBloqueado = event.datos != null
+                    )
                     cargarLote(event.loteId)
                 }
             }
@@ -54,6 +62,7 @@ class ContactoViewModel(
             }
 
             is ContactoEvent.OnCorreoChanged -> {
+                if (state.value.correoBloqueado) return
                 mutableState.update {
                     it.copy(
                         correo = event.value,
@@ -113,6 +122,7 @@ class ContactoViewModel(
 
                 val lote = obtenerLoteUseCase(id)
                     .getOrThrow()
+                ensureActive()
 
                 mutableState.update {
                     it.copy(
@@ -126,6 +136,7 @@ class ContactoViewModel(
                 throw cancelled
 
             } catch (error: Exception) {
+                ensureActive()
 
                 mutableState.update {
                     it.copy(

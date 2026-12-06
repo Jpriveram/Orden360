@@ -11,8 +11,8 @@ import edu.ucb.project.exchangerate.presentation.viewmodel.ExchangeRateViewModel
 import edu.ucb.project.exchangerate.presentation.viewmodel.ExchangeViewModel
 import edu.ucb.project.favoritos.domain.FavoritosStore
 import edu.ucb.project.favoritos.presentation.viewmodel.FavoritosViewModel
-import org.koin.core.module.dsl.singleOf
 import edu.ucb.project.consultas.presentation.viewmodel.ContactoViewModel
+import edu.ucb.project.consultas.presentation.viewmodel.MisConsultasViewModel
 import edu.ucb.project.perfil.presentation.viewmodel.PerfilViewModel
 import edu.ucb.project.lotes.presentation.viewmodel.FiltrosViewModel
 import edu.ucb.project.lotes.presentation.viewmodel.DetalleLoteViewModel
@@ -25,10 +25,11 @@ val presentationModule = module {
     viewModelOf(::ExchangeRateViewModel)
     viewModelOf(::ExchangeViewModel)
 
-    singleOf(::FavoritosStore)
+    single { FavoritosStore(get(), permitirSinSesion = false) }
     viewModelOf(::FavoritosViewModel)
 
     viewModelOf(::ContactoViewModel)
+    viewModelOf(::MisConsultasViewModel)
 
     viewModelOf(::PerfilViewModel)
     viewModelOf(::FiltrosViewModel)
