@@ -9,8 +9,13 @@ import edu.ucb.project.user_search.presentation.viewmodel.UserSearchViewModel
 import edu.ucb.project.weather.presentation.viewmodel.WeatherViewModel
 import edu.ucb.project.exchangerate.presentation.viewmodel.ExchangeRateViewModel
 import edu.ucb.project.exchangerate.presentation.viewmodel.ExchangeViewModel
-
-
+import edu.ucb.project.favoritos.domain.FavoritosStore
+import edu.ucb.project.favoritos.presentation.viewmodel.FavoritosViewModel
+import org.koin.core.module.dsl.singleOf
+import edu.ucb.project.consultas.presentation.viewmodel.ContactoViewModel
+import edu.ucb.project.perfil.presentation.viewmodel.PerfilViewModel
+import edu.ucb.project.lotes.presentation.viewmodel.FiltrosViewModel
+import edu.ucb.project.lotes.presentation.viewmodel.DetalleLoteViewModel
 val presentationModule = module {
     viewModelOf(::LoginViewModel)
     viewModelOf(::RegisterViewModel)
@@ -18,4 +23,12 @@ val presentationModule = module {
     viewModelOf(::ExchangeRateViewModel)
     viewModelOf(::ExchangeViewModel)
 
+    singleOf(::FavoritosStore)
+    viewModelOf(::FavoritosViewModel)
+
+    viewModelOf(::ContactoViewModel)
+
+    viewModelOf(::PerfilViewModel)
+    viewModelOf(::FiltrosViewModel)
+    viewModelOf(::DetalleLoteViewModel)
 }
