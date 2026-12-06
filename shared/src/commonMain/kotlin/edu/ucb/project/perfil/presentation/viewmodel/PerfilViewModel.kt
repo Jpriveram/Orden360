@@ -58,8 +58,8 @@ class PerfilViewModel(
                 val consultas = obtenerConsultasUseCase().getOrThrow()
                 ensureActive()
 
-                // Filtro provisional para el repositorio falso.
-                // El backend real deberá aplicar autorización por usuario.
+                // MockAPI no autoriza por usuario: el filtro es solo para la demo.
+                // Un backend de producción debe aplicar autorización por cuenta.
                 val cantidad = consultas.count {
                     it.correo.trim().equals(correo, ignoreCase = true)
                 }

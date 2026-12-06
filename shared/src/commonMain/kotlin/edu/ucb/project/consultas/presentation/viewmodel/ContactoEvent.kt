@@ -1,10 +1,17 @@
 
 package edu.ucb.project.consultas.presentation.viewmodel
 
+data class ContactoDatos(
+    val nombre: String,
+    val correo: String,
+    val telefono: String
+)
+
 sealed interface ContactoEvent {
 
     data class CargarLote(
-        val loteId: String
+        val loteId: String,
+        val datos: ContactoDatos? = null
     ) : ContactoEvent
 
     data class OnNombreChanged(

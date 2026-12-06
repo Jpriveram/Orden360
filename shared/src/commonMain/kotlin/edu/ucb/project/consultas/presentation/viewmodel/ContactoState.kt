@@ -19,5 +19,6 @@ data class ContactoState(
     val correoError: String? = null,
     val telefonoError: String? = null,
     val mensajeError: String? = null,
-    val errorMessage: String? = null
+    val errorMessage: String? = null,
+    val correoBloqueado: Boolean = false
 )

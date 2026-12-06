@@ -121,7 +121,10 @@ fun ContactoScreen(
                     Res.drawable.orden_user, KeyboardType.Text)
                 ContactoCampo("Correo Electrónico", "ejemplo@correo.com", state.correo,
                     { onEvent(ContactoEvent.OnCorreoChanged(it)) }, state.correoError, habilitado,
-                    Res.drawable.orden_mail, KeyboardType.Email)
+                    Res.drawable.orden_mail, KeyboardType.Email, readOnly = state.correoBloqueado)
+                if (state.correoBloqueado) {
+                    Text("Correo de tu cuenta", color = OrdenSlate, fontSize = 12.sp)
+                }
                 ContactoCampo("Número de Teléfono", "+591 76543210", state.telefono,
                     { onEvent(ContactoEvent.OnTelefonoChanged(it)) }, state.telefonoError, habilitado,
                     Res.drawable.orden_phone, KeyboardType.Phone)
@@ -228,13 +231,14 @@ private fun ContactoCampo(
     enabled: Boolean,
     icon: DrawableResource? = null,
     keyboardType: KeyboardType = KeyboardType.Text,
-    multilinea: Boolean = false
+    multilinea: Boolean = false,
+    readOnly: Boolean = false
 ) {
     val shape = RoundedCornerShape(10.dp)
     Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
         Text(label, color = OrdenBlue, fontSize = 13.sp, fontWeight = FontWeight.Medium)
         BasicTextField(
-            value = value, onValueChange = onValueChange, enabled = enabled,
+            value = value, onValueChange = onValueChange, enabled = enabled, readOnly = readOnly,
             modifier = Modifier.fillMaxWidth().semantics { contentDescription = label },
             singleLine = !multilinea,
             minLines = if (multilinea) 4 else 1,
@@ -245,7 +249,7 @@ private fun ContactoCampo(
             decorationBox = { field ->
                 Row(
                     modifier = Modifier.fillMaxWidth().heightIn(min = if (multilinea) 100.dp else 44.dp)
-                        .background(Color.White, shape)
+                        .background(if (readOnly) Color(0xFFF1F5F9) else Color.White, shape)
                         .border(1.dp, if (error != null) ContactoError else ContactoBorder, shape)
                         .padding(horizontal = 12.dp, vertical = 9.dp),
                     verticalAlignment = if (multilinea) Alignment.Top else Alignment.CenterVertically,

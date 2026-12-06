@@ -39,8 +39,12 @@ import edu.ucb.project.lotes.presentation.screen.InicioDestination
 import androidx.navigation.toRoute
 import edu.ucb.project.lotes.presentation.screen.CatalogoDestination
 import edu.ucb.project.favoritos.presentation.screen.FavoritosDestination
+import edu.ucb.project.favoritos.domain.FavoritosStore
+import org.koin.compose.koinInject
 import edu.ucb.project.lotes.presentation.screen.DetalleLoteDestination
 import edu.ucb.project.consultas.presentation.screen.ContactoDestination
+import edu.ucb.project.consultas.presentation.screen.MisConsultasDestination
+import edu.ucb.project.consultas.presentation.viewmodel.ContactoDatos
 import edu.ucb.project.lotes.presentation.screen.FiltrosDestination
 
 @Composable
@@ -52,6 +56,12 @@ fun AppNavHost(
     var sessionName by rememberSaveable { mutableStateOf("") }
     var sessionEmail by rememberSaveable { mutableStateOf("") }
     var sessionPhone by rememberSaveable { mutableStateOf("") }
+    val favoritosStore: FavoritosStore = koinInject()
+
+    // Restaura la cuenta activa si Android recrea la Activity.
+    LaunchedEffect(sessionEmail, favoritosStore) {
+        favoritosStore.seleccionarUsuario(sessionEmail)
+    }
 
     fun navigateFromInicio(destination: NavRoute) {
         navController.navigate(destination) {
@@ -87,6 +97,7 @@ fun AppNavHost(
                         sessionName = user.fullName
                         sessionEmail = user.username
                         sessionPhone = user.phone
+                        favoritosStore.seleccionarUsuario(user.username)
                         navController.navigate(NavRoute.Inicio) {
                             popUpTo<NavRoute.LogIn> {
                                 inclusive = true
@@ -327,10 +338,13 @@ fun AppNavHost(
                                 telefono = sessionPhone,
                             ),
                             onFavoritosClick = { navigateFromInicio(NavRoute.Favoritos) },
-                            onConsultasClick = {},
+                            onConsultasClick = {
+                                navController.navigate(NavRoute.MisConsultas) { launchSingleTop = true }
+                            },
                             onConfiguracionClick = {},
                             onNotificacionesClick = {},
                             onCerrarSesion = {
+                                favoritosStore.cerrarSesion()
                                 sessionName = ""
                                 sessionEmail = ""
                                 sessionPhone = ""
@@ -387,6 +401,7 @@ fun AppNavHost(
             AuthDestination {
                 ContactoDestination(
                     loteId = ruta.loteId,
+                    datos = ContactoDatos(sessionName, sessionEmail, sessionPhone),
 
                     onBack = {
                         navController.popBackStack()
@@ -395,6 +410,14 @@ fun AppNavHost(
                     onConsultaEnviada = {
                         navController.popBackStack()
                     }
+                )
+            }
+        }
+        composable<NavRoute.MisConsultas> {
+            AuthDestination {
+                MisConsultasDestination(
+                    correo = sessionEmail,
+                    onBack = { navController.popBackStack() }
                 )
             }
         }
