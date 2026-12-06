@@ -4,6 +4,31 @@ import kotlinx.serialization.Serializable
 
 @Serializable
 sealed class NavRoute {
+
+    @Serializable
+    data object Filtros : NavRoute()
+
+    @Serializable
+    data object Favoritos : NavRoute()
+
+    @Serializable
+    data class DetalleLote(
+        val loteId: String
+    ) : NavRoute()
+
+    @Serializable
+    data class Contacto(
+        val loteId: String
+    ) : NavRoute()
+
+    @Serializable
+    data class Catalogo(
+        val zona: String? = null,
+        val idsFiltrados: String? = null
+    ) : NavRoute()
+
+    @Serializable
+    data object Inicio : NavRoute()
     @Serializable
     data object Welcome : NavRoute()
 

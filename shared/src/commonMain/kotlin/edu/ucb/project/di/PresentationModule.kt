@@ -16,6 +16,8 @@ import edu.ucb.project.consultas.presentation.viewmodel.ContactoViewModel
 import edu.ucb.project.perfil.presentation.viewmodel.PerfilViewModel
 import edu.ucb.project.lotes.presentation.viewmodel.FiltrosViewModel
 import edu.ucb.project.lotes.presentation.viewmodel.DetalleLoteViewModel
+import edu.ucb.project.lotes.presentation.viewmodel.InicioViewModel
+import edu.ucb.project.lotes.presentation.viewmodel.CatalogoViewModel
 val presentationModule = module {
     viewModelOf(::LoginViewModel)
     viewModelOf(::RegisterViewModel)
@@ -31,4 +33,6 @@ val presentationModule = module {
     viewModelOf(::PerfilViewModel)
     viewModelOf(::FiltrosViewModel)
     viewModelOf(::DetalleLoteViewModel)
+    viewModelOf(::InicioViewModel)
+    viewModelOf(::CatalogoViewModel)
 }

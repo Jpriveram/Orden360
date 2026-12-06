@@ -27,6 +27,16 @@ import edu.ucb.project.register.presentation.screen.RegisterDestination
 import edu.ucb.project.user_search.presentation.screen.UserSearchScreen
 import edu.ucb.project.welcome.presentation.WelcomeScreen
 import kotlinx.coroutines.delay
+import androidx.compose.foundation.layout.Column
+import edu.ucb.project.lotes.presentation.components.OrdenBottomBar
+import edu.ucb.project.lotes.presentation.components.OrdenTab
+import edu.ucb.project.lotes.presentation.screen.InicioDestination
+import androidx.navigation.toRoute
+import edu.ucb.project.lotes.presentation.screen.CatalogoDestination
+import edu.ucb.project.favoritos.presentation.screen.FavoritosDestination
+import edu.ucb.project.lotes.presentation.screen.DetalleLoteDestination
+import edu.ucb.project.consultas.presentation.screen.ContactoDestination
+import edu.ucb.project.lotes.presentation.screen.FiltrosDestination
 
 @Composable
 fun AppNavHost(
@@ -58,8 +68,11 @@ fun AppNavHost(
                         navController.navigate(NavRoute.Register) { launchSingleTop = true }
                     },
                     onAuthenticated = {
-                        navController.navigate(NavRoute.UserSearch) {
-                            popUpTo<NavRoute.LogIn> { inclusive = true }
+                        navController.navigate(NavRoute.Inicio) {
+                            popUpTo<NavRoute.LogIn> {
+                                inclusive = true
+                            }
+                            launchSingleTop = true
                         }
                     },
                 )
@@ -82,6 +95,273 @@ fun AppNavHost(
 
         composable<NavRoute.ExchangeRateAdd> {
             AddExchangeRateScreen(navController)
+        }
+        composable<NavRoute.Inicio> {
+            AuthDestination {
+                Column(
+                    modifier = Modifier.fillMaxSize()
+                ) {
+                    InicioDestination(
+                        nombreUsuario = "Carlos Mendoza",
+
+                        onBuscarClick = {
+                            navController.navigate(NavRoute.Filtros) {
+                                launchSingleTop = true
+                            }
+                        },
+
+                        onFiltrosClick = {
+                            navController.navigate(NavRoute.Filtros) {
+                                launchSingleTop = true
+                            }
+                        },
+
+                        onVerTodosClick = {
+                            navController.navigate(
+                                NavRoute.Catalogo()
+                            ) {
+                                launchSingleTop = true
+                            }
+                        },
+
+                        onLoteClick = { loteId ->
+                            navController.navigate(
+                                NavRoute.DetalleLote(loteId)
+                            ) {
+                                launchSingleTop = true
+                            }
+                        },
+
+                        onZonaClick = { zona ->
+                            navController.navigate(
+                                NavRoute.Catalogo(zona = zona)
+                            ) {
+                                launchSingleTop = true
+                            }
+                        },
+
+                        onNotificacionesClick = {},
+
+                        modifier = Modifier.weight(1f)
+                    )
+
+                    OrdenBottomBar(
+                        selectedTab = OrdenTab.INICIO,
+                        onTabSelected = { tab ->
+                            when (tab) {
+
+                                OrdenTab.CATALOGO -> {
+                                    navController.navigate(
+                                        NavRoute.Catalogo()
+                                    ) {
+                                        launchSingleTop = true
+                                    }
+                                }
+
+                                OrdenTab.FAVORITOS -> {
+                                    navController.navigate(
+                                        NavRoute.Favoritos
+                                    ) {
+                                        launchSingleTop = true
+                                    }
+                                }
+
+                                else -> Unit
+                            }
+                        }
+                    )
+                }
+            }
+        }
+        composable<NavRoute.Catalogo> { backStackEntry ->
+
+            val ruta = backStackEntry.toRoute<NavRoute.Catalogo>()
+
+            AuthDestination {
+                Column(
+                    modifier = Modifier.fillMaxSize()
+                ) {
+                    CatalogoDestination(
+                        zonaInicial = ruta.zona,
+
+                        idsFiltrados = ruta.idsFiltrados,
+
+                        onBuscarClick = {
+                            navController.navigate(NavRoute.Filtros) {
+                                launchSingleTop = true
+                            }
+                        },
+
+                        onLoteClick = { loteId ->
+                            navController.navigate(
+                                NavRoute.DetalleLote(loteId)
+                            ) {
+                                launchSingleTop = true
+                            }
+                        },
+
+                        modifier = Modifier.weight(1f)
+                    )
+
+                    OrdenBottomBar(
+                        selectedTab = OrdenTab.CATALOGO,
+                        onTabSelected = { tab ->
+                            when (tab) {
+
+                                OrdenTab.INICIO -> {
+                                    navController.popBackStack()
+                                }
+
+                                OrdenTab.FAVORITOS -> {
+                                    navController.navigate(
+                                        NavRoute.Favoritos
+                                    ) {
+                                        popUpTo<NavRoute.Inicio> {
+                                            inclusive = false
+                                        }
+                                        launchSingleTop = true
+                                    }
+                                }
+
+                                else -> Unit
+                            }
+                        }
+                    )
+                }
+            }
+        }
+        composable<NavRoute.Favoritos> {
+            AuthDestination {
+                Column(
+                    modifier = Modifier.fillMaxSize()
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .weight(1f)
+                            .fillMaxSize()
+                    ) {
+                        FavoritosDestination(
+                            onLoteClick = { loteId ->
+                                navController.navigate(
+                                    NavRoute.DetalleLote(loteId)
+                                ) {
+                                    launchSingleTop = true
+                                }
+                            },
+
+                            onCatalogoClick = {
+                                navController.navigate(
+                                    NavRoute.Catalogo()
+                                ) {
+                                    popUpTo<NavRoute.Inicio> {
+                                        inclusive = false
+                                    }
+                                    launchSingleTop = true
+                                }
+                            }
+                        )
+                    }
+
+                    OrdenBottomBar(
+                        selectedTab = OrdenTab.FAVORITOS,
+                        onTabSelected = { tab ->
+                            when (tab) {
+
+                                OrdenTab.INICIO -> {
+                                    navController.popBackStack<NavRoute.Inicio>(
+                                        inclusive = false
+                                    )
+                                }
+
+                                OrdenTab.CATALOGO -> {
+                                    navController.navigate(
+                                        NavRoute.Catalogo()
+                                    ) {
+                                        popUpTo<NavRoute.Inicio> {
+                                            inclusive = false
+                                        }
+                                        launchSingleTop = true
+                                    }
+                                }
+
+                                else -> Unit
+                            }
+                        }
+                    )
+                }
+            }
+        }
+        composable<NavRoute.DetalleLote> { backStackEntry ->
+
+            val ruta =
+                backStackEntry.toRoute<NavRoute.DetalleLote>()
+
+            AuthDestination {
+                DetalleLoteDestination(
+                    loteId = ruta.loteId,
+
+                    onBack = {
+                        navController.popBackStack()
+                    },
+
+                    onContactarInmobiliaria = { loteId, _ ->
+                        navController.navigate(
+                            NavRoute.Contacto(loteId)
+                        ) {
+                            launchSingleTop = true
+                        }
+                    }
+                )
+            }
+        }
+        composable<NavRoute.Contacto> { backStackEntry ->
+
+            val ruta =
+                backStackEntry.toRoute<NavRoute.Contacto>()
+
+            AuthDestination {
+                ContactoDestination(
+                    loteId = ruta.loteId,
+
+                    onBack = {
+                        navController.popBackStack()
+                    },
+
+                    onConsultaEnviada = {
+                        navController.popBackStack()
+                    }
+                )
+            }
+        }
+        composable<NavRoute.Filtros> {
+
+            AuthDestination {
+
+                FiltrosDestination(
+                    onBack = {
+                        navController.popBackStack()
+                    },
+
+                    onAplicarFiltros = { lotes ->
+
+                        val ids = lotes.joinToString(",") {
+                            it.id
+                        }
+
+                        navController.navigate(
+                            NavRoute.Catalogo(
+                                idsFiltrados = ids
+                            )
+                        ) {
+                            popUpTo<NavRoute.Inicio> {
+                                inclusive = false
+                            }
+
+                            launchSingleTop = true
+                        }
+                    }
+                )
+            }
         }
     }
 }
