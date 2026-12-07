@@ -17,17 +17,20 @@ import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.error
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -54,18 +57,29 @@ internal fun AuthField(
     imeAction: ImeAction,
     keyboardActions: KeyboardActions = KeyboardActions.Default,
     showPasswordToggle: Boolean = false,
+    validationError: String? = null,
+    showAllErrors: Boolean = false,
 ) {
     val shape = RoundedCornerShape(10.dp)
     val password = keyboardType == KeyboardType.Password
     val hasPasswordToggle = password && showPasswordToggle
     var passwordVisible by remember { mutableStateOf(false) }
+    var edited by rememberSaveable { mutableStateOf(false) }
+    val visibleError = validationError.takeIf { edited || showAllErrors }
+    val errorColor = MaterialTheme.colorScheme.error
 
     Text(label, color = OrdenBlue, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
     Spacer(Modifier.height(6.dp))
     BasicTextField(
         value = value,
-        onValueChange = onValueChange,
-        modifier = Modifier.fillMaxWidth().semantics { contentDescription = label },
+        onValueChange = { newValue ->
+            edited = true
+            onValueChange(newValue)
+        },
+        modifier = Modifier.fillMaxWidth().semantics {
+            contentDescription = label
+            if (visibleError != null) error(visibleError)
+        },
         textStyle = TextStyle(color = OrdenNavy, fontSize = 14.sp),
         cursorBrush = SolidColor(OrdenNavy),
         singleLine = true,
@@ -80,7 +94,7 @@ internal fun AuthField(
             Row(
                 modifier = Modifier.fillMaxWidth().heightIn(min = 46.dp)
                     .background(Color.White, shape)
-                    .border(1.5.dp, Color(0xFFCBD5E1), shape)
+                    .border(1.5.dp, if (visibleError != null) errorColor else Color(0xFFCBD5E1), shape)
                     .padding(start = 14.dp, end = if (hasPasswordToggle) 0.dp else 14.dp)
                     .padding(vertical = if (hasPasswordToggle) 0.dp else 8.dp),
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
@@ -104,4 +118,12 @@ internal fun AuthField(
             }
         },
     )
+    if (visibleError != null) {
+        Text(
+            text = visibleError,
+            modifier = Modifier.padding(top = 4.dp),
+            color = errorColor,
+            fontSize = 12.sp,
+        )
+    }
 }

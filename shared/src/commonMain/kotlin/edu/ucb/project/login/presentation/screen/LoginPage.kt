@@ -1,5 +1,7 @@
 package edu.ucb.project.login.presentation.screen
 
+import edu.ucb.project.auth.domain.emailError
+import edu.ucb.project.auth.domain.passwordError
 import edu.ucb.project.auth.presentation.AuthField
 import edu.ucb.project.auth.presentation.OrdenBackground
 import edu.ucb.project.auth.presentation.OrdenGold
@@ -30,6 +32,10 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalFocusManager
@@ -58,9 +64,15 @@ internal fun SigninPage(
     onEvent: (LoginEvent) -> Unit,
 ) {
     val focusManager = LocalFocusManager.current
+    val emailValidation = emailError(state.username)
+    val passwordValidation = passwordError(state.password)
+    var showAllErrors by rememberSaveable { mutableStateOf(false) }
     val submit = {
         focusManager.clearFocus()
-        onEvent(LoginEvent.OnLoginClick)
+        showAllErrors = !(emailValidation == null && passwordValidation == null)
+        if (!showAllErrors) {
+            onEvent(LoginEvent.OnLoginClick)
+        }
     }
 
     BoxWithConstraints(Modifier.fillMaxSize().background(OrdenBackground)) {
@@ -96,6 +108,8 @@ internal fun SigninPage(
                     placeholder = "ejemplo@correo.com",
                     icon = Res.drawable.orden_mail,
                     value = state.username,
+                    validationError = emailValidation,
+                    showAllErrors = showAllErrors,
                     onValueChange = { onEvent(LoginEvent.OnUsernameChanged(it)) },
                     keyboardType = KeyboardType.Email,
                     imeAction = ImeAction.Next,
@@ -106,6 +120,8 @@ internal fun SigninPage(
                     placeholder = "••••••••••••",
                     icon = Res.drawable.orden_lock,
                     value = state.password,
+                    validationError = passwordValidation,
+                    showAllErrors = showAllErrors,
                     onValueChange = { onEvent(LoginEvent.OnPasswordChanged(it)) },
                     keyboardType = KeyboardType.Password,
                     imeAction = ImeAction.Done,
@@ -113,15 +129,7 @@ internal fun SigninPage(
                     showPasswordToggle = true,
                 )
 
-                Text(
-                    text = "¿Olvidaste tu contraseña?",
-                    modifier = Modifier.align(Alignment.End)
-                        .clickable(role = Role.Button, onClick = onRecovery)
-                        .padding(vertical = 16.dp),
-                    color = OrdenGold,
-                    fontSize = 13.sp,
-                    fontWeight = FontWeight.SemiBold,
-                )
+
                 Spacer(Modifier.height(8.dp))
                 Button(
                     onClick = submit,
