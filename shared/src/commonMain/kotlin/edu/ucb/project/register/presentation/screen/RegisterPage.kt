@@ -1,5 +1,9 @@
 package edu.ucb.project.register.presentation.screen
 
+import edu.ucb.project.auth.domain.emailError
+import edu.ucb.project.auth.domain.fullNameError
+import edu.ucb.project.auth.domain.passwordError
+import edu.ucb.project.auth.domain.phoneError
 import edu.ucb.project.auth.presentation.AuthField
 import edu.ucb.project.auth.presentation.OrdenBackground
 import edu.ucb.project.auth.presentation.OrdenGold
@@ -29,6 +33,10 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalFocusManager
@@ -61,9 +69,17 @@ internal fun RegisterPage(
     onEvent: (RegisterEvent) -> Unit,
 ) {
     val focusManager = LocalFocusManager.current
+    val nameValidation = fullNameError(state.fullName)
+    val emailValidation = emailError(state.email)
+    val phoneValidation = phoneError(state.phone)
+    val passwordValidation = passwordError(state.password)
+    var showAllErrors by rememberSaveable { mutableStateOf(false) }
     val submit = {
         focusManager.clearFocus()
-        onEvent(RegisterEvent.OnRegisterClick)
+        showAllErrors = !(nameValidation == null && emailValidation == null && phoneValidation == null && passwordValidation == null)
+        if (!showAllErrors) {
+            onEvent(RegisterEvent.OnRegisterClick)
+        }
     }
     val goBack = { onEvent(RegisterEvent.OnLoginLinkClick) }
 
@@ -101,6 +117,8 @@ internal fun RegisterPage(
                     placeholder = "Carlos Mendoza",
                     icon = Res.drawable.orden_user,
                     value = state.fullName,
+                    validationError = nameValidation,
+                    showAllErrors = showAllErrors,
                     onValueChange = { onEvent(RegisterEvent.OnFullNameChanged(it)) },
                     keyboardType = KeyboardType.Text,
                     imeAction = ImeAction.Next,
@@ -111,6 +129,8 @@ internal fun RegisterPage(
                     placeholder = "carlos@correo.com",
                     icon = Res.drawable.orden_mail,
                     value = state.email,
+                    validationError = emailValidation,
+                    showAllErrors = showAllErrors,
                     onValueChange = { onEvent(RegisterEvent.OnEmailChanged(it)) },
                     keyboardType = KeyboardType.Email,
                     imeAction = ImeAction.Next,
@@ -121,6 +141,8 @@ internal fun RegisterPage(
                     placeholder = "+591 76543210",
                     icon = Res.drawable.orden_phone,
                     value = state.phone,
+                    validationError = phoneValidation,
+                    showAllErrors = showAllErrors,
                     onValueChange = { onEvent(RegisterEvent.OnPhoneChanged(it)) },
                     keyboardType = KeyboardType.Phone,
                     imeAction = ImeAction.Next,
@@ -131,6 +153,8 @@ internal fun RegisterPage(
                     placeholder = "Crear contraseña",
                     icon = Res.drawable.orden_lock,
                     value = state.password,
+                    validationError = passwordValidation,
+                    showAllErrors = showAllErrors,
                     onValueChange = { onEvent(RegisterEvent.OnPasswordChanged(it)) },
                     keyboardType = KeyboardType.Password,
                     imeAction = ImeAction.Done,
