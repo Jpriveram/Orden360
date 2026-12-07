@@ -15,7 +15,6 @@ fun PerfilDestination(
     onFavoritosClick: () -> Unit,
     onConsultasClick: () -> Unit,
     onConfiguracionClick: () -> Unit,
-    onNotificacionesClick: () -> Unit,
     onCerrarSesion: () -> Unit,
     viewModel: PerfilViewModel = koinViewModel()
 ) {
@@ -26,5 +25,5 @@ fun PerfilDestination(
         onPauseOrDispose { }
     }
     PerfilScreen(state, viewModel::emitEvent, onFavoritosClick, onConsultasClick,
-        onConfiguracionClick, onNotificacionesClick, onCerrarSesion)
+        onConfiguracionClick, onCerrarSesion)
 }

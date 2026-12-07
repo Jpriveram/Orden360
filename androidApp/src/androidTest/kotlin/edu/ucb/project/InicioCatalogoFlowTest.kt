@@ -397,8 +397,7 @@ class InicioCatalogoFlowTest {
             onFiltrosClick = {},
             onVerTodosClick = onVerTodosClick,
             onLoteClick = {},
-            onZonaClick = onZonaClick,
-            onNotificacionesClick = {}
+            onZonaClick = onZonaClick
         )
     }
 
