@@ -24,8 +24,6 @@ import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -53,7 +51,6 @@ fun PerfilScreen(
     onFavoritosClick: () -> Unit,
     onConsultasClick: () -> Unit,
     onConfiguracionClick: () -> Unit,
-    onNotificacionesClick: () -> Unit,
     onCerrarSesion: () -> Unit
 ) {
     var confirmarSalida by remember { mutableStateOf(false) }
@@ -61,15 +58,6 @@ fun PerfilScreen(
         Box(Modifier.fillMaxWidth().height(64.dp).padding(horizontal = 20.dp),
             contentAlignment = Alignment.Center) {
             Text("Mi Perfil", color = OrdenNavy, fontSize = 18.sp, fontWeight = FontWeight.Bold)
-            IconButton(onClick = onNotificacionesClick,
-                modifier = Modifier.align(Alignment.CenterEnd).semantics {
-                    contentDescription = "Notificaciones"
-                }) {
-                Box(Modifier.size(34.dp).background(Color.White, CircleShape)
-                    .border(1.dp, PerfilBorder, CircleShape), contentAlignment = Alignment.Center) {
-                    PerfilIcono(PerfilIconoTipo.Campana, OrdenNavy, Modifier.size(20.dp))
-                }
-            }
         }
         Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState())) {
             PerfilCabecera(state.datos)
@@ -167,7 +155,7 @@ private fun PerfilOpcion(titulo: String, icono: PerfilIconoTipo, detalle: String
     }
 }
 
-private enum class PerfilIconoTipo { Campana, Corazon, Mensaje, Ajustes, Salir, Flecha }
+private enum class PerfilIconoTipo { Corazon, Mensaje, Ajustes, Salir, Flecha }
 
 // Iconos vectoriales compartidos entre plataformas, sin dependencias nuevas.
 @Composable
@@ -187,11 +175,6 @@ private fun PerfilIcono(tipo: PerfilIconoTipo, color: Color, modifier: Modifier 
                         moveTo(5f, 4f); lineTo(19f, 4f); quadraticTo(21f, 4f, 21f, 6f)
                         lineTo(21f, 16f); quadraticTo(21f, 18f, 19f, 18f); lineTo(9f, 18f)
                         lineTo(4f, 22f); lineTo(4f, 6f); quadraticTo(4f, 4f, 5f, 4f); close()
-                    }
-                    PerfilIconoTipo.Campana -> {
-                        moveTo(4f, 17f); lineTo(6f, 14f); lineTo(6f, 9f)
-                        cubicTo(6f, 2f, 18f, 2f, 18f, 9f); lineTo(18f, 14f); lineTo(20f, 17f); close()
-                        moveTo(10f, 20f); quadraticTo(12f, 23f, 14f, 20f)
                     }
                     PerfilIconoTipo.Ajustes -> {
                         // Engranaje de ocho dientes.

@@ -15,7 +15,6 @@ fun InicioDestination(
     onVerTodosClick: () -> Unit,
     onLoteClick: (String) -> Unit,
     onZonaClick: (String) -> Unit,
-    onNotificacionesClick: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: InicioViewModel = koinViewModel()
 ) {
@@ -30,7 +29,6 @@ fun InicioDestination(
         onVerTodosClick = onVerTodosClick,
         onLoteClick = onLoteClick,
         onZonaClick = onZonaClick,
-        onNotificacionesClick = onNotificacionesClick,
         modifier = modifier
     )
 }

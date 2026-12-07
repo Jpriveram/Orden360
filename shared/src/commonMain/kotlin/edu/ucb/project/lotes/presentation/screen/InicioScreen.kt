@@ -51,7 +51,6 @@ fun InicioScreen(
     onVerTodosClick: () -> Unit,
     onLoteClick: (String) -> Unit,
     onZonaClick: (String) -> Unit,
-    onNotificacionesClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     Column(
@@ -65,8 +64,7 @@ fun InicioScreen(
 
         // Saludo del usuario
         InicioHeader(
-            nombreUsuario = nombreUsuario,
-            onNotificacionesClick = onNotificacionesClick
+            nombreUsuario = nombreUsuario
         )
 
         Spacer(Modifier.height(16.dp))
@@ -243,8 +241,7 @@ fun InicioScreen(
 
 @Composable
 private fun InicioHeader(
-    nombreUsuario: String,
-    onNotificacionesClick: () -> Unit
+    nombreUsuario: String
 ) {
     val nombreVisible = if (nombreUsuario.isBlank()) {
         stringResource(Res.string.inicio_usuario)
@@ -301,34 +298,6 @@ private fun InicioHeader(
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
-        }
-
-        val descripcion = stringResource(
-            Res.string.inicio_notificaciones
-        )
-
-        Surface(
-            onClick = onNotificacionesClick,
-            shape = CircleShape,
-            color = Color.White,
-            border = BorderStroke(
-                1.dp,
-                InicioBorder
-            ),
-            modifier = Modifier
-                .size(44.dp)
-                .semantics {
-                    contentDescription = descripcion
-                }
-        ) {
-            Box(
-                contentAlignment = Alignment.Center
-            ) {
-                InicioIcono(
-                    tipo = TipoInicioIcono.NOTIFICACIONES,
-                    color = OrdenNavy
-                )
-            }
         }
     }
 }
@@ -493,8 +462,7 @@ private fun InicioZonasPopulares(
 
 private enum class TipoInicioIcono {
     BUSCAR,
-    FILTROS,
-    NOTIFICACIONES
+    FILTROS
 }
 
 @Composable
@@ -560,47 +528,6 @@ private fun InicioIcono(
                     path = filtro,
                     color = color,
                     style = stroke
-                )
-            }
-
-            TipoInicioIcono.NOTIFICACIONES -> {
-
-                val campana = Path().apply {
-
-                    moveTo(w * 0.15f, h * 0.75f)
-
-                    lineTo(w * 0.22f, h * 0.60f)
-
-                    cubicTo(
-                        w * 0.25f, h * 0.48f,
-                        w * 0.15f, h * 0.12f,
-                        w * 0.50f, h * 0.12f
-                    )
-
-                    cubicTo(
-                        w * 0.85f, h * 0.12f,
-                        w * 0.75f, h * 0.48f,
-                        w * 0.78f, h * 0.60f
-                    )
-
-                    lineTo(w * 0.85f, h * 0.75f)
-
-                    close()
-                }
-
-                drawPath(
-                    path = campana,
-                    color = color,
-                    style = stroke
-                )
-
-                drawCircle(
-                    color = color,
-                    radius = w * 0.07f,
-                    center = Offset(
-                        w * 0.50f,
-                        h * 0.88f
-                    )
                 )
             }
         }

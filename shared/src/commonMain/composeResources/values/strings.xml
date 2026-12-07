@@ -12,7 +12,6 @@
     <string name="inicio_destacados">Terrenos Destacados</string>
     <string name="inicio_ver_todos">Ver todos</string>
     <string name="inicio_zonas">Zonas Populares</string>
-    <string name="inicio_notificaciones">Notificaciones</string>
     <string name="inicio_filtros">Filtros de búsqueda</string>
     <string name="inicio_error">No se pudieron cargar los terrenos.</string>
     <string name="inicio_reintentar">Reintentar</string>

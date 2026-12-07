@@ -170,8 +170,6 @@ fun AppNavHost(
                             }
                         },
 
-                        onNotificacionesClick = {},
-
                         modifier = Modifier.weight(1f)
                     )
 
@@ -342,7 +340,6 @@ fun AppNavHost(
                                 navController.navigate(NavRoute.MisConsultas) { launchSingleTop = true }
                             },
                             onConfiguracionClick = {},
-                            onNotificacionesClick = {},
                             onCerrarSesion = {
                                 favoritosStore.cerrarSesion()
                                 sessionName = ""
