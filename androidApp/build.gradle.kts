@@ -94,6 +94,9 @@ android {
         compose = true
         resValues = true
     }
+    installation {
+        installOptions.add("-g")
+    }
 }
 
 ktlint {
