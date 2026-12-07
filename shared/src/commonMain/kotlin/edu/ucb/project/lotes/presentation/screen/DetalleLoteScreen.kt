@@ -48,7 +48,8 @@ fun DetalleLoteScreen(
     state: DetalleLoteState,
     onEvent: (DetalleLoteEvent) -> Unit,
     onBack: () -> Unit,
-    onContactarInmobiliaria: () -> Unit
+    onContactarInmobiliaria: () -> Unit,
+    onEscribirWhatsapp: () -> Unit = {}
 ) {
     Column(
         modifier = Modifier
@@ -315,6 +316,28 @@ fun DetalleLoteScreen(
                                 fontSize = 15.sp,
                                 fontWeight = FontWeight.Bold
                             )
+                        }
+
+                        if (!state.whatsappContacto.isNullOrBlank()) {
+                            OutlinedButton(
+                                onClick = onEscribirWhatsapp,
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .heightIn(min = 48.dp)
+                                    .semantics { contentDescription = "Escribir por WhatsApp a la inmobiliaria" },
+                                shape = RoundedCornerShape(12.dp),
+                                border = BorderStroke(1.5.dp, OrdenNavy),
+                                colors = ButtonDefaults.outlinedButtonColors(
+                                    containerColor = Color.White,
+                                    contentColor = OrdenNavy
+                                )
+                            ) {
+                                Text(
+                                    text = "Escribir por WhatsApp",
+                                    fontSize = 15.sp,
+                                    fontWeight = FontWeight.Bold
+                                )
+                            }
                         }
                     }
                 }

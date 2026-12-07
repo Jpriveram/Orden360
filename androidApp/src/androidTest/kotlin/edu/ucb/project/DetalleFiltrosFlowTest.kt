@@ -101,6 +101,7 @@ class DetalleFiltrosFlowTest {
     fun detalleLoteScreenDisplaysLoteDetailsAndTogglesFavorite() {
         var favoritoToggled = false
         var contactoInmobiliariaClicked = false
+        var whatsappClicked = false
 
         compose.setContent {
             var state by remember {
@@ -123,7 +124,8 @@ class DetalleFiltrosFlowTest {
                     }
                 },
                 onBack = {},
-                onContactarInmobiliaria = { contactoInmobiliariaClicked = true }
+                onContactarInmobiliaria = { contactoInmobiliariaClicked = true },
+                onEscribirWhatsapp = { whatsappClicked = true }
             )
         }
 
@@ -138,5 +140,8 @@ class DetalleFiltrosFlowTest {
 
         compose.onNodeWithText("Contactar inmobiliaria").performScrollTo().performClick()
         assert(contactoInmobiliariaClicked)
+
+        compose.onNodeWithText("Escribir por WhatsApp").performScrollTo().performClick()
+        assert(whatsappClicked)
     }
 }
